@@ -2475,6 +2475,13 @@ confidence = "confirmed"
 notes = "Component table of CPlayerWeapon (red-black tree keyed by entity id, entity +4); CIsComponentTableBase::Find(&s_table, id) gives the entity's component."
 
 [[global]]
+name = "CPerk::s_table"
+offset = 0x46bd60
+subsystem = "entities"
+confidence = "confirmed"
+notes = "Component table of CPerk (perk machines; red-black tree keyed by entity id, entity +4). Found from the static initialiser FUN_4a1cb548, which registers ~CIsComponentTable<CPerk> for it with atexit."
+
+[[global]]
 name = "CPowerSwitch::s_table"
 offset = 0x46d188
 subsystem = "entities"
