@@ -7708,3 +7708,11 @@ thumb = true
 subsystem = "state"
 confidence = "confirmed"
 notes = "SpawnManager_HasPoint(spawnManager, nameHash, userHash): true when the spawn point is in the set of that AI config (one of its users, CSpawnPoint +0x2c list): it can be picked. Its +0x34 flag only says it is free now (it drops while a zombie climbs out)."
+
+[[function]]
+name = "CPlayerController::PlaceAt"
+offset = 0x1d5f28
+thumb = true
+subsystem = "entities"
+confidence = "confirmed"
+notes = "PlaceAt(controller, matrix): moves the player to a world matrix (3x3 rotation, then position at +0x24; a CIsTransform's world matrix at +0x38) standing on it, and turns the view to its facing (yaw +0x170, pitch +0x174). CTeleportManager's SUBJECT_TELEPORT_PLAYER calls it with the spawn's matrix, after writing enableMovement to +0x15a (may move) and +0x15b (may look)."
