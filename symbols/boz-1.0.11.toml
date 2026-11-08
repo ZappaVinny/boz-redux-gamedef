@@ -7483,3 +7483,228 @@ thumb = false
 subsystem = "libc"
 confidence = "likely"
 notes = "vsnprintf(buffer, size, format, va_list) (libc; va_list is a pointer to the argument words)."
+
+[[function]]
+name = "CArea::Activate"
+offset = 0x121484
+thumb = true
+subsystem = "state"
+confidence = "confirmed"
+notes = "CArea::Activate(area): opens a zone: each m_SpawnPoints entry joins the spawn manager's sets (SpawnManager_ActivateArea), locators and perk machines are made available, shortcuts get a message, Gersch points join the teleport manager. Called by Level_Load (CLevel.m_StartingArea), CDoor::OnEvent when a door opens (each of its m_AreasUnlock) and CIceSlide. Nothing closes an area."
+
+[[function]]
+name = "SpawnManager_SetPoint"
+offset = 0x1fb268
+thumb = true
+subsystem = "state"
+confidence = "confirmed"
+notes = "SpawnManager_SetPoint(spawnManager, nameHash, on): adds a spawn point to (on) or removes it from (0) the set of each AI config in its users list, and sets its active flag (+0x34). SpawnManager_PickPoint only picks points in these sets; the game only ever adds."
+
+[[function]]
+name = "SpawnManager_ActivatePoint"
+offset = 0x1fb38c
+thumb = true
+subsystem = "state"
+confidence = "confirmed"
+notes = "SpawnManager_ActivatePoint(spawnManager, nameHash): SpawnManager_SetPoint(.., 1). CSpawnPoint's init calls it when m_StartActive is set."
+
+[[function]]
+name = "SpawnManager_ActivateArea"
+offset = 0x1fb392
+thumb = true
+subsystem = "state"
+confidence = "confirmed"
+notes = "SpawnManager_ActivateArea(spawnManager, area): SpawnManager_ActivatePoint for each of the CArea's m_SpawnPoints."
+
+[[function]]
+name = "LevelManager_RegisterPerk"
+offset = 0x1aa158
+thumb = true
+subsystem = "state"
+confidence = "likely"
+notes = "LevelManager_RegisterPerk(levelManager, nameHash, perk): CPerk::Init records the machine (+0x240 map), then activates the starting area again so a starting-area perk joins at once."
+
+[[function]]
+name = "LevelManager_SetLocator"
+offset = 0x1aa1e8
+thumb = true
+subsystem = "state"
+confidence = "confirmed"
+notes = "LevelManager_SetLocator(levelManager, nameHash, on): adds or removes a CLocator (AI goal, e.g. Call of the Dead's human zombies) from the active set (+0x48); sets CLocator +0x21."
+
+[[function]]
+name = "LevelManager_ActivateAreaPerks"
+offset = 0x1aa528
+thumb = true
+subsystem = "state"
+confidence = "likely"
+notes = "LevelManager_ActivateAreaPerks(levelManager, area): an area's m_PerkMachines join the level manager's per-perk lists (+0x24c); its m_Shortcuts get an event through their CIsBroadcaster."
+
+[[function]]
+name = "TeleportManager_SetGerschPoint"
+offset = 0x2004e4
+thumb = true
+subsystem = "state"
+confidence = "confirmed"
+notes = "TeleportManager_SetGerschPoint(teleportManager, nameHash, on): adds or removes a Gersch device destination (CTeleportPointGersch, +0x21 set) from the active set (+0xb0)."
+
+[[function]]
+name = "Sector_BuildHull"
+offset = 0x23075c
+thumb = true
+subsystem = "rendering"
+confidence = "confirmed"
+notes = "Sector_BuildHull(sector, shellEntity): the sector's volume: the convex hull of the shell model's CIwModelBlockVerts positions (plus the entity's position, not its rotation), as planes at +0x7c (16 bytes each); flips them with 'Sector %s is inverted!' when no vertex is inside. The model must keep its vertices (CIwModel flag 0x100000)."
+
+[[function]]
+name = "Sector_Contains"
+offset = 0x2304ae
+thumb = true
+subsystem = "rendering"
+confidence = "confirmed"
+notes = "Sector_Contains(sector, point, margin): true when the point is behind every plane of its hull (within margin)."
+
+[[function]]
+name = "Sector_Distance"
+offset = 0x2304f8
+thumb = true
+subsystem = "rendering"
+confidence = "confirmed"
+notes = "Sector_Distance(sector, point): the largest plane distance (<= 0 inside)."
+
+[[function]]
+name = "SectorManager_CameraSectors"
+offset = 0x23189c
+thumb = true
+subsystem = "rendering"
+confidence = "confirmed"
+notes = "SectorManager_CameraSectors(manager, point, list, nearestIfNone): every sector containing the point; with none, the nearest (Sector_Distance)."
+
+[[function]]
+name = "SectorManager_Render"
+offset = 0x232124
+thumb = true
+subsystem = "rendering"
+confidence = "confirmed"
+notes = "SectorManager_Render(manager, camera, frustum): per frame from CGameStateIngame::Render: clears each sector's visited flag (+0xd4), then from the camera's sectors draws through portals (SectorManager_DrawThroughPortals); +0x53 set: every sector in view is drawn, no portals (what a map without sectors gets). Details within DetailDistance, decals within DecalDistance; cvar RenderSectorsGeom."
+
+[[function]]
+name = "SectorManager_DrawThroughPortals"
+offset = 0x231c14
+thumb = true
+subsystem = "rendering"
+confidence = "confirmed"
+notes = "SectorManager_DrawThroughPortals(manager, eye, frustum, sector, depth, portal, ...): marks the sector visited, draws its renderables, then recurses into each portal's other sector with the view clipped to the portal. Outdoor sectors (+0x2c, Ascension's outside_*) follow no portals. The 3500 cm portal distance limit applies only with +0x50 set."
+
+[[function]]
+name = "SectorManager_DrawRenderables"
+offset = 0x231310
+thumb = true
+subsystem = "rendering"
+confidence = "confirmed"
+notes = "SectorManager_DrawRenderables(manager, eye, frustum, sector, ...): marks the sector's renderables (+0x70) in view as drawn (renderable +0x24 bit 0); cvar RenderProps."
+
+[[function]]
+name = "SectorManager_AddSector"
+offset = 0x231b68
+thumb = true
+subsystem = "rendering"
+confidence = "confirmed"
+notes = "SectorManager_AddSector(manager, nameHash, name): Level_Load calls it for each child group of <level>_sectors: a CIsSector (0xdc bytes) filled by Sector_LoadGroup, kept in the manager's map (+0x28)."
+
+[[function]]
+name = "SectorManager_LinkPortals"
+offset = 0x231584
+thumb = true
+subsystem = "rendering"
+confidence = "confirmed"
+notes = "SectorManager_LinkPortals(manager): joins each CIsPortal (manager +0x34 list) to its front and back sectors by name (portal +0x5c, +0x60)."
+
+[[function]]
+name = "Renderable_AttachToSectors"
+offset = 0x22b520
+thumb = true
+subsystem = "rendering"
+confidence = "confirmed"
+notes = "Renderable_AttachToSectors(renderable, transform, ...): puts a renderable in the renderable list of each sector containing its bounding centre (Sector_Contains) and out of the others."
+
+[[function]]
+name = "RenderableModel_AttachToSector"
+offset = 0x22c308
+thumb = true
+subsystem = "rendering"
+confidence = "confirmed"
+notes = "RenderableModel_AttachToSector(model, transform): CIsRenderableModel::Init calls it for render group 20 (level props) while the level has sectors, and again when the model moves: props join the sector they stand in wherever their entity spec is. Sector groups' own renderables are listed when the group loads instead."
+
+[[struct]]
+name = "CIsSectorManager"
+size = 0x5c
+notes = "The sectors (rooms) of a level: CIsSectorManager::s_instance."
+[[struct.field]]
+name = "sectors"
+offset = 0x28
+type = "map"
+notes = "name hash -> CIsSector (node +0x14)"
+[[struct.field]]
+name = "portals"
+offset = 0x34
+type = "list"
+notes = "CIsPortal resources of every sector group"
+[[struct.field]]
+name = "occluders"
+offset = 0x38
+type = "list"
+notes = "CIsOccluder resources"
+[[struct.field]]
+name = "lowEndMode"
+offset = 0x50
+type = "bool"
+notes = "portal distance limit and details only in sectors marked +0x48 (off by default)"
+[[struct.field]]
+name = "drawAll"
+offset = 0x53
+type = "bool"
+notes = "set: every sector in view is drawn, no portal culling"
+
+[[struct]]
+name = "CIsSector"
+size = 0xdc
+notes = "One sector: a child group of <level>_sectors, its shell (<sector>_shell) giving its volume."
+[[struct.field]]
+name = "outdoors"
+offset = 0x2c
+type = "bool"
+notes = "follows no portals (Ascension's outside_*)"
+[[struct.field]]
+name = "name"
+offset = 0x30
+type = "std::string"
+notes = "the group's name"
+[[struct.field]]
+name = "nameHash"
+offset = 0x3c
+type = "unsigned int"
+notes = "the group's name hash"
+[[struct.field]]
+name = "renderables"
+offset = 0x70
+type = "set"
+notes = "renderables drawn with it"
+[[struct.field]]
+name = "planes"
+offset = 0x7c
+type = "vector"
+notes = "hull planes (normal xyz, distance)"
+[[struct.field]]
+name = "visited"
+offset = 0xd4
+type = "bool"
+notes = "drawn this frame (SectorManager_Render clears it, SectorManager_DrawThroughPortals sets it)"
+
+[[function]]
+name = "SpawnManager_HasPoint"
+offset = 0x1fb224
+thumb = true
+subsystem = "state"
+confidence = "confirmed"
+notes = "SpawnManager_HasPoint(spawnManager, nameHash, userHash): true when the spawn point is in the set of that AI config (one of its users, CSpawnPoint +0x2c list): it can be picked. Its +0x34 flag only says it is free now (it drops while a zombie climbs out)."
