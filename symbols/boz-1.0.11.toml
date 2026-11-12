@@ -2919,6 +2919,14 @@ confidence = "likely"
 notes = "Queues IwDWWriteKeyArchiveCommand (stores key/value stats online)."
 
 [[function]]
+name = "IwDemonware::IsConnected"
+offset = 0x017a9c
+thumb = true
+subsystem = "network"
+confidence = "confirmed"
+notes = "IsConnected(dw): true while the lobby connection (dw+0x540) is up (state 2). Matchmaking aborts without it."
+
+[[function]]
 name = "IwDemonware::CreateAccount"
 offset = 0x017e50
 thumb = true
@@ -4865,6 +4873,14 @@ confidence = "confirmed"
 notes = "Explosion_Detonate(CExplosion, quiet, instigator): (SUBJECT_EXPLODE, unless NoExplosions) finds the entities within m_Radius (Bullet sphere query) whose CEntityFlags match m_DamageEntFlags and inside m_FOV, damages each (Explosion_DamageEntity); m_ImpactEffect 3 spawns chain_lightning; plays the explosion VFX (m_DoExplosionVFX) and, with m_ShouldDestroyOnExplosion, sends SUBJECT_EXPLODED and destroys the entity."
 
 [[function]]
+name = "CFlashMenuState::Enter"
+offset = 0x180ee0
+thumb = true
+subsystem = "ui"
+confidence = "confirmed"
+notes = "Enter(this): every Flash menu screen's Enter starts here; subscribes the state to its menu events."
+
+[[function]]
 name = "CFlashMenuState::CallActionScript"
 offset = 0x180f4c
 thumb = true
@@ -4903,6 +4919,14 @@ thumb = true
 subsystem = "runtime"
 confidence = "confirmed"
 notes = "Registers (or finds) the console variable <name> of type cvarstring with a default given as text, via g_console's register method (vtable +0x5c). Returns the CIwConsoleVar; the value is at +0x10. Callers keep the result in a function-local static."
+
+[[function]]
+name = "CFrontendStateMultiConnectionType::Enter"
+offset = 0x188d7c
+thumb = true
+subsystem = "ui"
+confidence = "confirmed"
+notes = "Enter(this): the Multiplayer screen (Online or Wi-Fi). Calls CFlashMenuState::Enter, then Online_AutoLogin(0)."
 
 [[function]]
 name = "CFrontendStateOptions::PushSettings"
@@ -4983,6 +5007,14 @@ thumb = true
 subsystem = "runtime"
 confidence = "confirmed"
 notes = "vtable slot 18, called every frame by GameMain; forwards to CIwGame::Update."
+
+[[function]]
+name = "CGameNetwork::RestartStun"
+offset = 0x18e51e
+thumb = true
+subsystem = "network"
+confidence = "confirmed"
+notes = "RestartStun(network): drops the STUN session (+0x74) and starts a new one on port +0x78 with the config's [STUN] STUNServer, looked up again. Play Online's check does it when the session failed."
 
 [[function]]
 name = "CGameNetwork::IsWifiMode"
