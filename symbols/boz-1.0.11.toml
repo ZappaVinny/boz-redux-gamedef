@@ -4297,6 +4297,22 @@ confidence = "confirmed"
 notes = "FromEntity(entity): the entity's CAIControllerZombie component, or 0."
 
 [[function]]
+name = "CAIControllerZombie::SetTarget"
+offset = 0x1136c4
+thumb = true
+subsystem = "entities"
+confidence = "confirmed"
+notes = "SetTarget(controller, entity): what the zombie goes after: a player, a zombie, a projectile (monkey bomb) or a CLocator (AI goal). Sets its target transform (+0x18c) and starts SUBJECT_ZOMBIE_CHANGE_TARGET (the host's SYNACK points the crowd agent's navmesh target, agent +0xb4, at it). While +0x10f is set only projectiles are taken, while +0x234 is set only CLocators."
+
+[[function]]
+name = "CAIControllerZombie::ChooseTarget"
+offset = 0x113824
+thumb = true
+subsystem = "entities"
+confidence = "confirmed"
+notes = "ChooseTarget(controller, entity): entity, or with 0 the nearest player (or a turned-human zombie), becomes the target unless it already is; does nothing while +0x234 (only CLocator targets) is set. Runs while it chases (state +0xfd 2 or 9)."
+
+[[function]]
 name = "CAIControllerZombie::State_Dead"
 offset = 0x1152e8
 thumb = true
@@ -7733,6 +7749,792 @@ offset = 0xd4
 type = "bool"
 notes = "drawn this frame (SectorManager_Render clears it, SectorManager_DrawThroughPortals sets it)"
 
+
+[[struct]]
+name = "CGame"
+notes = "The game object (g_game)."
+[[struct.field]]
+name = "nameBase"
+offset = 0x0000d4
+type = "unsigned int"
+notes = "base of the name hashes the game gives spawned entities"
+[[struct.field]]
+name = "nameNext"
+offset = 0x0000d8
+type = "unsigned int"
+notes = "counter added to nameBase for the next spawned entity"
+
+[[struct]]
+name = "CIsEntity"
+notes = "An entity of the entity database."
+[[struct.field]]
+name = "id"
+offset = 0x000004
+type = "unsigned int"
+notes = "its id (the component tables are keyed by it)"
+
+[[struct]]
+name = "CIsComponent"
+notes = "Base of every component."
+[[struct.field]]
+name = "entity"
+offset = 0x00000c
+type = "CIsEntity *"
+notes = "the entity it belongs to"
+
+[[struct]]
+name = "CIsHierarchy"
+notes = "Parent and children of an entity."
+[[struct.field]]
+name = "children"
+offset = 0x000024
+type = "list *"
+notes = "its children (list of component refs; +8 of a node: the child hierarchy)"
+
+[[struct]]
+name = "CIsTransform"
+notes = "Position and rotation of an entity (reflected: m_worldTM +0x38, m_localRotation +0x98)."
+[[struct.field]]
+name = "subject"
+offset = 0x000020
+type = "CIsSubject"
+notes = "notified when it moves (SUBJECT_TRANSFORM_UPDATED)"
+[[struct.field]]
+name = "worldAxes"
+offset = 0x000038
+type = "float[9]"
+notes = "the world matrix: three rotated axes, then the position"
+[[struct.field]]
+name = "worldPosition"
+offset = 0x00005c
+type = "CIwFVec3"
+notes = "the world position (UpdateWorld first)"
+[[struct.field]]
+name = "localRotation"
+offset = 0x000098
+type = "CIwFQuat"
+notes = "the local rotation (w first)"
+[[struct.field]]
+name = "localPosition"
+offset = 0x0000a8
+type = "CIwFVec3"
+notes = "the local position: the world one without a parent"
+
+[[struct]]
+name = "CHealth"
+notes = "Health of a player or a zombie (reflected: m_Health +0x48, m_MaxHealth +0x40, the start value)."
+[[struct.field]]
+name = "maxHealth"
+offset = 0x000044
+type = "int"
+notes = "the most it can have now (Juggernog doubles it)"
+[[struct.field]]
+name = "health"
+offset = 0x000048
+type = "float"
+notes = "what it has"
+
+[[struct]]
+name = "CLevel"
+notes = "A level resource."
+[[struct.field]]
+name = "zombieLooks"
+offset = 0x000068
+type = "vector<unsigned int>"
+notes = "the zombie looks (begin, end)"
+
+[[struct]]
+name = "CLevelManager"
+notes = "The running level (CLevelManager::s_instance)."
+[[struct.field]]
+name = "subject"
+offset = 0x000028
+type = "CIsSubject"
+notes = "level events (SUBJECT_END_GAME ends the match)"
+[[struct.field]]
+name = "levelName"
+offset = 0x000055
+type = "char[]"
+notes = "the level the next match plays"
+[[struct.field]]
+name = "player"
+offset = 0x0001a0
+type = "CIsEntity *"
+notes = "the local player"
+[[struct.field]]
+name = "level"
+offset = 0x000204
+type = "CLevel *"
+notes = "the running level"
+[[struct.field]]
+name = "deadOps"
+offset = 0x000208
+type = "bool"
+notes = "Dead Ops Arcade is running"
+[[struct.field]]
+name = "difficulty"
+offset = 0x00020c
+type = "int"
+notes = "the difficulty"
+[[struct.field]]
+name = "nearestPoi"
+offset = 0x000214
+type = "CIsEntity *"
+notes = "the point of interest in reach (its use prompt)"
+[[struct.field]]
+name = "navMesh"
+offset = 0x000290
+type = "NavMesh *"
+notes = "the level navmesh resource"
+[[struct.field]]
+name = "resuming"
+offset = 0x000298
+type = "bool"
+notes = "a saved game is being resumed"
+
+[[struct]]
+name = "CAIControllerZombie"
+notes = "A walking zombie AI (reflected fields too: m_isZombieCrawler +0x9d, ...)."
+[[struct.field]]
+name = "subject"
+offset = 0x000030
+type = "CIsSubject"
+notes = "its own events (SUBJECT_ZOMBIE_*)"
+[[struct.field]]
+name = "frozen"
+offset = 0x0000b7
+type = "bool"
+notes = "encased in ice"
+[[struct.field]]
+name = "transform"
+offset = 0x0000c4
+type = "CIsTransform *"
+notes = "its transform"
+[[struct.field]]
+name = "crowdAgent"
+offset = 0x0000cc
+type = "CIsCrowdAgent *"
+notes = "its crowd agent (+0xb4: navmesh target ref)"
+[[struct.field]]
+name = "health"
+offset = 0x0000d4
+type = "CHealth *"
+notes = "its health"
+[[struct.field]]
+name = "burning"
+offset = 0x00010c
+type = "bool"
+notes = "on fire"
+[[struct.field]]
+name = "hitLocation"
+offset = 0x000124
+type = "int"
+notes = "where the killing shot hit (kill scores)"
+[[struct.field]]
+name = "killer"
+offset = 0x000138
+type = "CIsEntity *"
+notes = "who killed it"
+[[struct.field]]
+name = "target"
+offset = 0x00018c
+type = "CIsComponentRef<CIsTransform>"
+notes = "what it goes after: +4 that transform (SetTarget sets it)"
+[[struct.field]]
+name = "stateMachine"
+offset = 0x000150
+type = "CIsStateMachine"
+notes = "its AI states (2 chasing, 26 turning to a goal, ...)"
+[[struct.field]]
+name = "state"
+offset = 0x000158
+type = "int"
+notes = "the current AI state (stateMachine +8)"
+[[struct.field]]
+name = "killKind"
+offset = 0x00022c
+type = "int"
+notes = "how it died (kill scores)"
+[[struct.field]]
+name = "locatorGoal"
+offset = 0x000234
+type = "bool"
+notes = "takes only CLocator targets (Call of the Dead turned humans; boz.lure)"
+[[struct.field]]
+name = "locatorNoticed"
+offset = 0x000235
+type = "bool"
+notes = "has turned toward its CLocator goal (clear: turns again, state 26)"
+[[struct.field]]
+name = "noticeTimer"
+offset = 0x0002cc
+type = "int"
+notes = "ms left turning toward the goal in state 26"
+
+[[struct]]
+name = "CAIControllerZombieVTable"
+notes = "Slots of the CAIControllerZombie vtable."
+[[struct.field]]
+name = "setSpeed"
+offset = 0x000060
+type = "function"
+notes = "sets its speed tier (CWaveManager::CreateZombie)"
+
+[[struct]]
+name = "CLocator"
+notes = "An AI goal (reflected: m_StartActive +0x20)."
+[[struct.field]]
+name = "kind"
+offset = 0x000024
+type = "int"
+notes = "1: zombies walk to it; others hold them still"
+
+[[struct]]
+name = "ZombieSpawnInfo"
+size = 0x000048
+notes = "What CWaveManager::OnSpawnZombie spawns: +4 spec, +8 name, +0xc animation, +0x10 spawn point, +0x18 speed share, +0x3c health, +0x44 restoring a save."
+[[struct.field]]
+name = "look"
+offset = 0x000014
+type = "unsigned int"
+notes = "the zombie configuration (look)"
+[[struct.field]]
+name = "position"
+offset = 0x00001c
+type = "CIwFVec3"
+notes = "where"
+[[struct.field]]
+name = "rotation"
+offset = 0x000028
+type = "CIwFQuat"
+notes = "facing"
+[[struct.field]]
+name = "counts"
+offset = 0x000038
+type = "bool"
+notes = "tracked by the round"
+[[struct.field]]
+name = "powered"
+offset = 0x000039
+type = "bool"
+notes = "a powered zombie"
+
+[[struct]]
+name = "NewWaveInfo"
+size = 0x000020
+notes = "The argument of SUBJECT_NEW_WAVE (CWaveManager starts a round)."
+[[struct.field]]
+name = "nextWave"
+offset = 0x000010
+type = "unsigned int"
+notes = "name hash of the wave to start"
+[[struct.field]]
+name = "round"
+offset = 0x000014
+type = "unsigned int"
+notes = "the round number after it"
+
+[[struct]]
+name = "CWaveVTable"
+notes = "Slots of the CWave vtable."
+[[struct.field]]
+name = "getClassName"
+offset = 0x00004c
+type = "function"
+notes = "its class name"
+[[struct.field]]
+name = "getZombieCount"
+offset = 0x000050
+type = "function"
+notes = "zombies this wave spawns"
+[[struct.field]]
+name = "isSpecial"
+offset = 0x000088
+type = "function"
+notes = "a special round (dogs, monkeys)"
+
+[[struct]]
+name = "CPickupManager"
+notes = "Power-ups (reflected fields too)."
+[[struct.field]]
+name = "instaKillTimer"
+offset = 0x0000b8
+type = "int"
+notes = "ms of Insta-Kill left"
+[[struct.field]]
+name = "doublePointsTimer"
+offset = 0x0000bc
+type = "int"
+notes = "ms of Double Points left"
+[[struct.field]]
+name = "firesaleTimer"
+offset = 0x0000c0
+type = "int"
+notes = "ms of Fire Sale left"
+[[struct.field]]
+name = "deathMachineTimer"
+offset = 0x0000c4
+type = "int"
+notes = "ms of Death Machine left"
+[[struct.field]]
+name = "carpenterTimer"
+offset = 0x0000c8
+type = "int"
+notes = "ms of Carpenter left"
+
+[[struct]]
+name = "PickupSpawn"
+size = 0x0000d0
+notes = "A stand-in transform for CPickupManager::SpawnPickupAt (the CIsTransform fields), then an offset."
+[[struct.field]]
+name = "offset"
+offset = 0x0000c0
+type = "CIwFVec3"
+notes = "offset from the position (zero)"
+
+[[struct]]
+name = "CPerk"
+notes = "A perk machine (reflected: powerSwitch +0x90, costs, ...)."
+[[struct.field]]
+name = "subject"
+offset = 0x000020
+type = "CIsNetworkSubject"
+notes = "the machine events"
+[[struct.field]]
+name = "powered"
+offset = 0x00007c
+type = "bool"
+notes = "has power (CPerk::Interact checks it)"
+[[struct.field]]
+name = "lit"
+offset = 0x00007d
+type = "bool"
+notes = "its light is on"
+
+[[struct]]
+name = "CPerkManager"
+notes = "The perks a player has."
+[[struct.field]]
+name = "owned"
+offset = 0x00004c
+type = "NetworkProperty<bool[]>"
+notes = "owned perks (a network bool array)"
+[[struct.field]]
+name = "ownedBits"
+offset = 0x000058
+type = "unsigned int"
+notes = "owned perks as bits"
+
+[[struct]]
+name = "CPlayerController"
+notes = "The local player (reflected fields too)."
+[[struct.field]]
+name = "mayMove"
+offset = 0x00015a
+type = "bool"
+notes = "may walk (the wormhole clears it)"
+[[struct.field]]
+name = "mayLook"
+offset = 0x00015b
+type = "bool"
+notes = "may look"
+[[struct.field]]
+name = "yaw"
+offset = 0x000170
+type = "float"
+notes = "the view yaw"
+[[struct.field]]
+name = "pitch"
+offset = 0x000174
+type = "float"
+notes = "the view pitch"
+[[struct.field]]
+name = "state"
+offset = 0x0001d4
+type = "int"
+notes = "its state (0x14, 0x15: downed and dead)"
+[[struct.field]]
+name = "stance"
+offset = 0x0001f4
+type = "int"
+notes = "its stance (8: downed)"
+
+[[struct]]
+name = "CPlayerFreeFly"
+notes = "Noclip (free fly) on the player."
+[[struct.field]]
+name = "flying"
+offset = 0x000030
+type = "bool"
+notes = "flying"
+[[struct.field]]
+name = "speedVar"
+offset = 0x000034
+type = "CIwConsoleVar *"
+notes = "its speed console variable"
+
+[[struct]]
+name = "CInputManager"
+notes = "Player input (CInputManager::s_instance)."
+[[struct.field]]
+name = "subject"
+offset = 0x000020
+type = "CIsSubject"
+notes = "input events (SUBJECT_PLAYER_FREE_MODE, SUBJECT_PLAYER_ASCEND, ...)"
+
+[[struct]]
+name = "CIwConsoleVar"
+notes = "A console variable."
+[[struct.field]]
+name = "value"
+offset = 0x000010
+type = "any"
+notes = "its value"
+
+[[struct]]
+name = "CIwConsoleVarVTable"
+notes = "Slots of the CIwConsoleVar vtable."
+[[struct.field]]
+name = "toString"
+offset = 0x000010
+type = "function"
+notes = "ToString(var, buffer, size)"
+
+[[struct]]
+name = "CWeaponManager"
+notes = "The player's weapons."
+[[struct.field]]
+name = "player"
+offset = 0x000048
+type = "CIsEntity *"
+notes = "the player entity it belongs to"
+[[struct.field]]
+name = "aimingFov"
+offset = 0x0000bc
+type = "bool"
+notes = "aiming down sights (the field of view is the weapon one)"
+[[struct.field]]
+name = "currentFov"
+offset = 0x0000c0
+type = "float"
+notes = "the field of view now"
+[[struct.field]]
+name = "baseFov"
+offset = 0x0000c4
+type = "float"
+notes = "the field of view when not aiming"
+[[struct.field]]
+name = "aim"
+offset = 0x0000cc
+type = "CIwFVec3"
+notes = "the point the crosshair is on"
+[[struct.field]]
+name = "aimZombie"
+offset = 0x0000f0
+type = "bool"
+notes = "the crosshair is on a live zombie"
+[[struct.field]]
+name = "grenades"
+offset = 0x0001cc
+type = "int"
+notes = "grenades left"
+[[struct.field]]
+name = "tacticals"
+offset = 0x0001d0
+type = "int"
+notes = "tactical grenades left (monkey bomb, Gersch)"
+[[struct.field]]
+name = "primary"
+offset = 0x0001e0
+type = "CPlayerWeapon *"
+notes = "the weapon in hand"
+[[struct.field]]
+name = "secondary"
+offset = 0x0001e4
+type = "CPlayerWeapon *"
+notes = "the other gun"
+[[struct.field]]
+name = "melee"
+offset = 0x0001e8
+type = "CPlayerWeapon *"
+notes = "the knife"
+[[struct.field]]
+name = "grenade"
+offset = 0x0001ec
+type = "CPlayerWeapon *"
+notes = "the grenade"
+[[struct.field]]
+name = "tactical"
+offset = 0x0001f0
+type = "CPlayerWeapon *"
+notes = "the tactical grenade"
+
+[[struct]]
+name = "CPlayerWeapon"
+notes = "A weapon (reflected: m_name +0x5c, Upgrade +0x60, m_clipSize +0x80, m_ammoSize +0x84, autoROF +0x200)."
+[[struct.field]]
+name = "clip"
+offset = 0x00002c
+type = "int"
+notes = "rounds in the clip"
+[[struct.field]]
+name = "reserve"
+offset = 0x000030
+type = "int"
+notes = "rounds in reserve"
+[[struct.field]]
+name = "damage"
+offset = 0x00020c
+type = "unsigned int"
+notes = "damage per bullet"
+[[struct.field]]
+name = "limbDamage"
+offset = 0x000218
+type = "unsigned int"
+notes = "damage to limbs"
+
+[[struct]]
+name = "CProjectileEntity"
+notes = "A thrown or fired projectile (reflected fields too)."
+[[struct.field]]
+name = "subject"
+offset = 0x000028
+type = "CIsSubject"
+notes = "its events (SUBJECT_EXPLODE, SUBJECT_TERMINATE)"
+[[struct.field]]
+name = "linkedTransform"
+offset = 0x00007c
+type = "CIsTransform *"
+notes = "its transform"
+[[struct.field]]
+name = "rigidBody"
+offset = 0x000080
+type = "CIsRigidBody *"
+notes = "its rigid body"
+[[struct.field]]
+name = "owner"
+offset = 0x000088
+type = "CIsEntity *"
+notes = "who threw it"
+[[struct.field]]
+name = "lifetime"
+offset = 0x0000c0
+type = "int"
+notes = "ms it lives"
+[[struct.field]]
+name = "opened"
+offset = 0x0000c7
+type = "bool"
+notes = "a Gersch device has opened"
+
+[[struct]]
+name = "CIsRigidBody"
+notes = "A physics body."
+[[struct.field]]
+name = "body"
+offset = 0x000034
+type = "btRigidBody *"
+notes = "the Bullet body"
+
+[[struct]]
+name = "CSpawnPoint"
+notes = "A zombie spawn (reflected: m_StartActive +0x28)."
+[[struct.field]]
+name = "users"
+offset = 0x00002c
+type = "list"
+notes = "the AI configurations allowed to spawn here"
+[[struct.field]]
+name = "active"
+offset = 0x000034
+type = "bool"
+notes = "spawns (SUBJECT_SPAWNPOINT_ACTIVATE / DEACTIVATE)"
+
+[[struct]]
+name = "CTrapSwitch"
+notes = "A trap switch (reflected: powerSwitch +0x90)."
+[[struct.field]]
+name = "cost"
+offset = 0x000088
+type = "unsigned int"
+notes = "points it takes (m_Cost; not in the reflection data)"
+[[struct.field]]
+name = "traps"
+offset = 0x000098
+type = "CTrap **"
+notes = "its traps (begin)"
+[[struct.field]]
+name = "trapsEnd"
+offset = 0x00009c
+type = "CTrap **"
+notes = "its traps (end)"
+
+[[struct]]
+name = "CTrap"
+notes = "A trap (reflected fields too)."
+[[struct.field]]
+name = "machine"
+offset = 0x00006c
+type = "CIsStateMachine *"
+notes = "its state machine"
+
+[[struct]]
+name = "CCameraShake"
+notes = "The camera shake singleton."
+[[struct.field]]
+name = "config"
+offset = 0x000020
+type = "CCameraShakeConfig *"
+notes = "the shake playing"
+[[struct.field]]
+name = "endless"
+offset = 0x000024
+type = "bool"
+notes = "plays until stopped"
+[[struct.field]]
+name = "left"
+offset = 0x000028
+type = "int"
+notes = "ms left"
+[[struct.field]]
+name = "offset"
+offset = 0x000034
+type = "CIwFVec3"
+notes = "the current offset (then the roll, +0x40)"
+[[struct.field]]
+name = "roll"
+offset = 0x000040
+type = "float"
+notes = "the current roll"
+
+[[struct]]
+name = "CAchievement"
+notes = "An achievement resource."
+[[struct.field]]
+name = "target"
+offset = 0x000024
+type = "unsigned int"
+notes = "progress needed"
+[[struct.field]]
+name = "progress"
+offset = 0x000028
+type = "unsigned int"
+notes = "progress made"
+
+[[struct]]
+name = "CIwUIElement"
+notes = "A UI element."
+[[struct.field]]
+name = "parent"
+offset = 0x000018
+type = "CIwUIElement *"
+notes = "its parent"
+[[struct.field]]
+name = "children"
+offset = 0x00001c
+type = "CIwUIElement **"
+notes = "its children"
+[[struct.field]]
+name = "childCount"
+offset = 0x000020
+type = "unsigned int"
+notes = "how many"
+[[struct.field]]
+name = "position"
+offset = 0x00005c
+type = "int[2]"
+notes = "x, y in the parent (pixels)"
+[[struct.field]]
+name = "size"
+offset = 0x000064
+type = "int[2]"
+notes = "width, height (pixels)"
+[[struct.field]]
+name = "properties"
+offset = 0x0000a0
+type = "CIwPropertySet"
+notes = "its properties"
+
+[[struct]]
+name = "CIwUIElementVTable"
+notes = "Slots of the CIwUIElement vtable."
+[[struct.field]]
+name = "findChild"
+offset = 0x000024
+type = "function"
+notes = "a child by name"
+[[struct.field]]
+name = "propertyChanged"
+offset = 0x0000b8
+type = "function"
+notes = "tells it a property changed"
+
+[[struct]]
+name = "CIwProperty"
+notes = "A property of a property set."
+[[struct.field]]
+name = "value"
+offset = 0x000014
+type = "any"
+notes = "its value"
+
+[[struct]]
+name = "StlRbNode"
+notes = "A node of an STLport red-black tree (std::map)."
+[[struct.field]]
+name = "parent"
+offset = 0x000004
+type = "StlRbNode *"
+notes = "parent (the header's parent is the root)"
+[[struct.field]]
+name = "left"
+offset = 0x000008
+type = "StlRbNode *"
+notes = "left child"
+[[struct.field]]
+name = "right"
+offset = 0x00000c
+type = "StlRbNode *"
+notes = "right child"
+[[struct.field]]
+name = "key"
+offset = 0x000010
+type = "any"
+notes = "the key"
+[[struct.field]]
+name = "value"
+offset = 0x000014
+type = "any"
+notes = "the value"
+
+[[struct]]
+name = "RayHitNode"
+size = 0x000030
+notes = "A node of the hit list Physics_RayCastAll fills (next, previous, then the hit)."
+[[struct.field]]
+name = "position"
+offset = 0x000008
+type = "CIwFVec3"
+notes = "where"
+[[struct.field]]
+name = "normal"
+offset = 0x000014
+type = "CIwFVec3"
+notes = "the surface normal"
+[[struct.field]]
+name = "entity"
+offset = 0x000020
+type = "CIsEntity *"
+notes = "what was hit"
+
+[[struct]]
+name = "CIsStateMachineVTable"
+notes = "Slots of the CIsStateMachine vtable."
+[[struct.field]]
+name = "getEventType"
+offset = 0x000018
+type = "function"
+notes = "the kind of event being delivered (1 entering)"
 [[function]]
 name = "SpawnManager_HasPoint"
 offset = 0x1fb224
