@@ -3511,6 +3511,46 @@ confidence = "likely"
 notes = "Finds an entity by name (e.g. \"player_weapon\")."
 
 [[function]]
+name = "CIsNetworkSubject::Dispatch"
+offset = 0x0be6e8
+thumb = true
+subsystem = "network"
+confidence = "confirmed"
+notes = "Dispatch(subject, event, a, b) (vtable +0xc): a network event that arrived for this subject, passed to its observers (CIsSubject::Dispatch)."
+
+[[function]]
+name = "CIsNetworkSubject::Notify"
+offset = 0x0be728
+thumb = true
+subsystem = "network"
+confidence = "confirmed"
+notes = "Notify(subject, event, a, b): sends Event_Network_IsSubject (0x800b: its id, the event hash and two words) to the room's other players; nothing outside a room. Peers dispatch it on their subject with that id, and drop it when they have none."
+
+[[function]]
+name = "CIsNetworkSubject::SetId"
+offset = 0x0be888
+thumb = true
+subsystem = "network"
+confidence = "confirmed"
+notes = "SetId(subject, high, low): registers the subject under a 64-bit id in the network universe (the id peers address it by); does nothing if the id is taken."
+
+[[function]]
+name = "CIsNetworkSubject::CIsNetworkSubject"
+offset = 0x0be9f8
+thumb = true
+subsystem = "network"
+confidence = "confirmed"
+notes = "Constructor (0x18 bytes): a CIsSubject with a 64-bit network id at +0x10 (low) / +0x14 (high), unregistered."
+
+[[function]]
+name = "CIsNetworkSubject::ClearId"
+offset = 0x0beb28
+thumb = true
+subsystem = "network"
+confidence = "confirmed"
+notes = "ClearId(subject): unregisters it (the destructor does too)."
+
+[[function]]
 name = "CIsRenderable::UpdateTransform"
 offset = 0x0bf460
 thumb = true
@@ -8181,6 +8221,19 @@ name = "subject"
 offset = 0x000020
 type = "CIsSubject"
 notes = "input events (SUBJECT_PLAYER_FREE_MODE, SUBJECT_PLAYER_ASCEND, ...)"
+
+[[struct]]
+name = "CIsNetworkSubject"
+size = 0x000018
+notes = "A CIsSubject other players' games can address by its 64-bit id (CIsNetworkSubject::SetId)."
+[[struct.field]]
+name = "idLow"
+offset = 0x000010
+type = "unsigned int"
+[[struct.field]]
+name = "idHigh"
+offset = 0x000014
+type = "unsigned int"
 
 [[struct]]
 name = "CIwConsoleVar"
