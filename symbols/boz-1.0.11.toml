@@ -21,6 +21,241 @@ saves = "fully decoded in bozkit/save.py: all .i3d files are u32 version + u32 A
 network = "Marmalade IwNetwork with pluggable backends; configurations Bonjour_Tcp (local Wi-Fi: Bonjour/mDNS discovery _PROJECT_KIWI._tcp + TCP) and OnlineDemonware (DemonWare rooms + STUN), chosen by CIwNetworkConfigurationManager::SetConfiguration; all DemonWare use goes through IwDemonware::Get (rooms, login, telemetry, server time, key archive); host-authoritative (CGameNetwork isHost +0x54)"
 
 [[struct]]
+name = "CIsASMAnimator"
+notes = "An entity's animation state machine component: two running instances (the main one and a second layer), each an ASMInstance."
+[[struct.field]]
+name = "instance"
+offset = 0x000030
+type = "ASMInstance"
+notes = "the main state machine instance"
+[[struct.field]]
+name = "layer"
+offset = 0x000080
+type = "ASMInstance"
+notes = "the second instance (0 state machine when unused)"
+
+[[struct]]
+name = "ASMInstance"
+notes = "A running CIsAnimStateMachine (ASM_SetState, FUN_4a01a746 update)."
+[[struct.field]]
+name = "stateMachine"
+offset = 0x000000
+type = "CIsAnimStateMachine *"
+notes = "the state machine resource (0: none)"
+[[struct.field]]
+name = "state"
+offset = 0x000010
+type = "CIsAnimState *"
+notes = "the current state"
+[[struct.field]]
+name = "triggers"
+offset = 0x000014
+type = "uint32 *"
+notes = "the trigger values (one per trigger name); a state's events go to another state when a trigger has a value"
+
+[[struct]]
+name = "CIsAnimStateMachine"
+notes = "Animation state machine resource (Serialise 0x4a01b398): states, trigger names, callback names, the default state."
+[[struct.field]]
+name = "hash"
+offset = 0x000004
+type = "uint32"
+notes = "its name hash (CIwManaged)"
+[[struct.field]]
+name = "states"
+offset = 0x000010
+type = "CIsAnimState **"
+notes = "its states"
+[[struct.field]]
+name = "stateCount"
+offset = 0x000014
+type = "uint32"
+notes = "how many states"
+[[struct.field]]
+name = "defaultState"
+offset = 0x000040
+type = "int16"
+notes = "the state it starts in (idle)"
+
+[[struct]]
+name = "CIsAnimState"
+notes = "One state of a CIsAnimStateMachine (Serialise 0x4a01ad20)."
+[[struct.field]]
+name = "hash"
+offset = 0x000004
+type = "uint32"
+notes = "its name hash"
+[[struct.field]]
+name = "anim"
+offset = 0x00000c
+type = "uint32"
+notes = "the clip it plays (and +0x10 a second one)"
+[[struct.field]]
+name = "index"
+offset = 0x00001c
+type = "int16"
+notes = "its index in the state machine"
+
+[[struct]]
+name = "CIsRenderableGFXEmitter"
+notes = "An entity's particle effect component (reflected: emitterSpec, effectScale, m_Billboard, effectUseFloat)."
+[[struct.field]]
+name = "emitter"
+offset = 0x00008c
+type = "CIwGFXEmitter *"
+notes = "the running emitter (created from the emitter spec, FUN_4a22ab30)"
+[[struct.field]]
+name = "spec"
+offset = 0x000090
+type = "uint32"
+notes = "the emitter spec's hash"
+[[struct.field]]
+name = "scale"
+offset = 0x000094
+type = "float"
+notes = "effectScale"
+
+[[struct]]
+name = "CIwGFXEmitter"
+notes = "A running particle emitter (bozkit.gfx has its spec). Fixed point 20.12; times in 20.12 ms. The own* flags make it use its own values instead of the spec's."
+[[struct.field]]
+name = "material"
+offset = 0x000014
+type = "CIwMaterial *"
+notes = "what particles are drawn with"
+[[struct.field]]
+name = "spec"
+offset = 0x000018
+type = "CIwGFXEmitterSpec *"
+notes = "its spec"
+[[struct.field]]
+name = "scale"
+offset = 0x000020
+type = "int32"
+notes = "the effect's scale (4096 = 1.0): velocity, size and growth"
+[[struct.field]]
+name = "spawnTimer"
+offset = 0x000024
+type = "int32"
+notes = "time to the next particle (20.12 ms)"
+[[struct.field]]
+name = "particles"
+offset = 0x000028
+type = "void *"
+notes = "the live particles (a list)"
+[[struct.field]]
+name = "count"
+offset = 0x00002c
+type = "int32"
+notes = "how many particles are alive"
+[[struct.field]]
+name = "spawning"
+offset = 0x00003d
+type = "bool"
+notes = "still spawning (cleared once its duration is over)"
+[[struct.field]]
+name = "age"
+offset = 0x000040
+type = "int32"
+notes = "how long it has run (20.12 ms)"
+[[struct.field]]
+name = "positionBox"
+offset = 0x000048
+type = "int32[6]"
+notes = "its own spawn position and spread (with ownPosition)"
+[[struct.field]]
+name = "velocityBox"
+offset = 0x000060
+type = "int32[6]"
+notes = "its own velocity and spread (with ownVelocity)"
+[[struct.field]]
+name = "ownPosition"
+offset = 0x000078
+type = "bool"
+notes = "use positionBox instead of the spec's"
+[[struct.field]]
+name = "ownVelocity"
+offset = 0x000079
+type = "bool"
+notes = "use velocityBox instead of the spec's"
+[[struct.field]]
+name = "ownRate"
+offset = 0x00007a
+type = "bool"
+notes = "use rateMin/rateMax instead of the spec's spawn interval"
+[[struct.field]]
+name = "duration"
+offset = 0x000084
+type = "int32"
+notes = "its own duration (20.12 ms; 0: the spec's)"
+[[struct.field]]
+name = "rateMin"
+offset = 0x00008c
+type = "int32"
+notes = "its own spawn interval, shortest (20.12 ms)"
+[[struct.field]]
+name = "rateMax"
+offset = 0x000090
+type = "int32"
+notes = "its own spawn interval, longest (20.12 ms)"
+
+[[struct]]
+name = "CIsAnimator"
+notes = "An entity's animated skeleton (reflected: skel +0x1b4, ...)."
+[[struct.field]]
+name = "skeleton"
+offset = 0x0001a8
+type = "void *"
+notes = "the running skeleton; its bones from +0x10 (Skel_FindBone)"
+
+[[struct]]
+name = "AnimSkeleton"
+notes = "A running skeleton (CIsAnimator +0x1a8)."
+[[struct.field]]
+name = "bones"
+offset = 0x000010
+type = "void *"
+notes = "its bones, for Skel_FindBone"
+
+[[struct]]
+name = "CIwAnimBone"
+notes = "A bone of a running skeleton: where it is in the model (FUN_4a00308c gives its matrix, scaled)."
+[[struct.field]]
+name = "scale"
+offset = 0x000018
+type = "int32"
+notes = "4096 = 1.0"
+[[struct.field]]
+name = "matrix"
+offset = 0x000024
+type = "int32[12]"
+notes = "rotation 3x3 (4096 = 1.0, as rows) then the position (units), in the model's space"
+[[struct.field]]
+name = "position"
+offset = 0x000048
+type = "int32[3]"
+notes = "the bone's position in the model (units): the matrix's last row"
+
+[[struct]]
+name = "CIsDirector"
+notes = "The game clock (g_director)."
+[[struct.field]]
+name = "paused"
+offset = 0x000004
+type = "bool"
+notes = "paused"
+[[struct.field]]
+name = "totalTime"
+offset = 0x000028
+type = "int64"
+notes = "total time in ms (what ASM_SetState takes)"
+[[struct.field]]
+name = "frameTime"
+offset = 0x000030
+type = "int64"
+notes = "this frame's time in ms"
+
+[[struct]]
 name = "CGameNetwork"
 size = 0x000240
 notes = "Game-side network singleton (CGameNetwork::s_instance) over Marmalade IwNetwork. Most gameplay code checks isHost; clients follow the host through NetworkProperty fields and CIsNetworkSubject events."
@@ -2951,6 +3186,38 @@ confidence = "confirmed"
 notes = "The IwDemonware singleton (created on first use). Every DemonWare use goes through it: rooms, login, telemetry, server time, key archive."
 
 [[function]]
+name = "ASM_FindState"
+offset = 0x01afbc
+thumb = true
+subsystem = "entities"
+confidence = "confirmed"
+notes = "ASM_FindState(stateMachine, nameHash): the index (CIsAnimState +0x1c) of a CIsAnimStateMachine's state by name, 0xffff if missing (Anim_FindId kind 0)."
+
+[[function]]
+name = "ASM_SetState"
+offset = 0x01a5e6
+thumb = true
+subsystem = "entities"
+confidence = "confirmed"
+notes = "ASM_SetState(instance, time, stateIndex, blend): an animation state machine instance goes to a state now: the old state's exit callbacks, the new one's clips (its speed, looping), its enter callbacks; time is the director's total ms (g_director +0x28), blend the cross-fade. What its events do on a trigger or when the clip ends (back to idle after a reload) follows from there."
+
+[[function]]
+name = "GFXSpec_CreateInstance"
+offset = 0x0ca46c
+thumb = true
+subsystem = "render"
+confidence = "confirmed"
+notes = "Creates a running effect (a CIwGFXEmitter for an emitter spec) from a CIwGFXSpec: its spec (+0x18), material (+0x14, the spec's +0x1c CIwMaterial)."
+
+[[function]]
+name = "Skel_FindBone"
+offset = 0x254948
+thumb = false
+subsystem = "entities"
+confidence = "confirmed"
+notes = "Skel_FindBone(bones, nameHash): a running skeleton's bone (CIwAnimBone) by name hash, or 0; bones is the skeleton +0x10 (CIsBoneAttachment::Init 0x4a226cb6 uses CIsAnimator +0x1a8)."
+
+[[function]]
 name = "Anim_FindId"
 offset = 0x01a3d8
 thumb = true
@@ -4895,6 +5162,38 @@ thumb = true
 subsystem = "weapons"
 confidence = "likely"
 notes = "Randomises a shot direction by the weapon's spread."
+
+[[function]]
+name = "PlayerWeapon_Shoot"
+offset = 0x1e1d3a
+thumb = true
+subsystem = "weapons"
+confidence = "confirmed"
+notes = "PlayerWeapon_Shoot(shooter): one shot of the weapon in hand, by its fire mode's fire type (behaviour vtable +0x30): 0 PlayerWeapon_ShootBullets, 1 PlayerWeapon_ShootProjectile, 2 the Thundergun's shockwave then a projectile."
+
+[[function]]
+name = "PlayerWeapon_ShootBullets"
+offset = 0x1e1940
+thumb = true
+subsystem = "weapons"
+confidence = "confirmed"
+notes = "PlayerWeapon_ShootBullets(shooter, pellets): the bullets of one shot (ray casts, hits, impacts, tracers), then the fired notifications."
+
+[[function]]
+name = "PlayerWeapon_ShootProjectile"
+offset = 0x1df6a4
+thumb = true
+subsystem = "weapons"
+confidence = "confirmed"
+notes = "PlayerWeapon_ShootProjectile(shooter): launches the weapon's m_projectileName with m_projectileLaunchForce from the shooter's launch offsets (SUBJECT_WEAPON_SPAWN_PROJECTILE)."
+
+[[function]]
+name = "PlayerWeapon_Data"
+offset = 0x1df640
+thumb = true
+subsystem = "weapons"
+confidence = "confirmed"
+notes = "PlayerWeapon_Data(shooter): the CPlayerWeapon whose values a shot uses (the attached weapon's, +0x3c, while it is active)."
 
 [[function]]
 name = "Weapon_FireBullets"
@@ -7826,6 +8125,11 @@ notes = "the entity it belongs to"
 name = "CIsHierarchy"
 notes = "Parent and children of an entity."
 [[struct.field]]
+name = "parent"
+offset = 0x000020
+type = "CIsHierarchy *"
+notes = "the parent's hierarchy component (its +0xc is the parent entity), or 0"
+[[struct.field]]
 name = "children"
 offset = 0x000024
 type = "list *"
@@ -8370,6 +8674,36 @@ offset = 0x000088
 type = "CIsEntity *"
 notes = "who threw it"
 [[struct.field]]
+name = "behaviourType"
+offset = 0x00008c
+type = "int32"
+notes = "what it does (2: a bolt that ray-casts its path and calls Projectile_Impact on a hit)"
+[[struct.field]]
+name = "launchVelocity"
+offset = 0x0000b0
+type = "float[3]"
+notes = "the velocity it was launched with (units/s)"
+[[struct.field]]
+name = "launched"
+offset = 0x0000bc
+type = "bool"
+notes = "its launch velocity was applied"
+[[struct.field]]
+name = "impacted"
+offset = 0x0000e8
+type = "bool"
+notes = "set by Projectile_Impact: no more ray casts"
+[[struct.field]]
+name = "spec"
+offset = 0x0000ec
+type = "uint32"
+notes = "the entity spec it was launched from (ProjectileManager_Launch)"
+[[struct.field]]
+name = "flightVelocity"
+offset = 0x000108
+type = "float[3]"
+notes = "its velocity while it flies without a rigid body (units/s; Projectile_UpdateFlight moves it by this x frame seconds)"
+[[struct.field]]
 name = "lifetime"
 offset = 0x0000c0
 type = "int"
@@ -8388,6 +8722,15 @@ name = "body"
 offset = 0x000034
 type = "btRigidBody *"
 notes = "the Bullet body"
+
+[[struct]]
+name = "btRigidBody"
+notes = "A Bullet rigid body (Projectile_UpdateFlight adds a launched projectile's impulse here)."
+[[struct.field]]
+name = "linearVelocity"
+offset = 0x000130
+type = "float[3]"
+notes = "its velocity (units/s)"
 
 [[struct]]
 name = "CSpawnPoint"
