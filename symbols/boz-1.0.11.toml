@@ -8470,6 +8470,15 @@ type = "unsigned int"
 notes = "owned perks as bits"
 
 [[struct]]
+name = "CIwMaterial"
+notes = "A material (Marmalade IwGx)."
+[[struct.field]]
+name = "texture0"
+offset = 0x00002c
+type = "CIwTexture*"
+notes = "its first texture (a sky material: the cube texture the skyboxQuad shader samples)"
+
+[[struct]]
 name = "CPlayerController"
 notes = "The local player (reflected fields too)."
 [[struct.field]]
