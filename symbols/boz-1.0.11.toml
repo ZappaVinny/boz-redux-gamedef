@@ -8479,6 +8479,20 @@ type = "CIwTexture*"
 notes = "its first texture (a sky material: the cube texture the skyboxQuad shader samples)"
 
 [[struct]]
+name = "CIsNavMeshQuery"
+notes = "A level's navmesh query (RTTI 15CIsNavMeshQuery); CPlayerController.navQuery points at it."
+[[struct.field]]
+name = "query"
+offset = 0x001528
+type = "dtNavMeshQuery*"
+notes = "the Detour query (Nav_FindNearestPoly, Nav_MoveAlongSurface)"
+[[struct.field]]
+name = "filter"
+offset = 0x00152c
+type = "dtQueryFilter"
+notes = "the query filter the player uses"
+
+[[struct]]
 name = "CPlayerController"
 notes = "The local player (reflected fields too)."
 [[struct.field]]
@@ -8492,6 +8506,11 @@ offset = 0x00015b
 type = "bool"
 notes = "may look"
 [[struct.field]]
+name = "navQuery"
+offset = 0x00016c
+type = "CIsNavMeshQuery*"
+notes = "the level's navmesh query the player walks with"
+[[struct.field]]
 name = "yaw"
 offset = 0x000170
 type = "float"
@@ -8501,6 +8520,16 @@ name = "pitch"
 offset = 0x000174
 type = "float"
 notes = "the view pitch"
+[[struct.field]]
+name = "eyeHeight"
+offset = 0x000194
+type = "float"
+notes = "how far the eyes are above the feet (cm)"
+[[struct.field]]
+name = "navPoly"
+offset = 0x0001b0
+type = "dtPolyRef"
+notes = "the navmesh polygon it stands on (0: FixedStep finds the nearest one under it next step)"
 [[struct.field]]
 name = "state"
 offset = 0x0001d4
